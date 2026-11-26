@@ -55,19 +55,20 @@ SPAWN_LINE_OFFSET = 2
 K_NEAREST_FLAMES = 8
 K_NEAREST_SPAWN = 6
 
-# Observation MODE: "flat" (the K-nearest vector above, fed to the MLP — this is
-# what az.pt and the deployment use) or "grid" (a 2D multi-channel board for a
-# CNN, full spatial observability). "grid" is an EXPERIMENT flag and is
+# Observation MODE: "flat" (the K-nearest vector above, fed to the MLP — this
+# is what az.pt and the deployment use) or "grid" (a 2D multi-channel board for
+# a CNN, full spatial observability). "grid" is an EXPERIMENT flag and is
 # INCOMPATIBLE with flat-trained nets (az.pt) — the observation length and the
 # network class both change. Keep "flat" committed; set "grid" only in a
 # working-tree experiment and NEVER deploy it (prod runs the flat az.pt).
 # Overridable by the BOLGROT_OBS_MODE env var so the deployment/hint server and
-# a CNN training run can coexist from the SAME checkout (they share this module):
-# the committed default is "flat" (az.pt / prod hint — a deploy is always safe),
-# and a grid-CNN experiment sets BOLGROT_OBS_MODE=grid in its OWN launch env. The
-# env var is inherited by spawn workers (unlike a runtime module global), so
-# training workers see grid while a server started without the var sees flat.
-# NEVER deploy with BOLGROT_OBS_MODE=grid — grid obs (CNN) breaks the flat az.pt.
+# a CNN training run can coexist from the SAME checkout (they share this
+# module): the committed default is "flat" (az.pt / prod hint — a deploy is
+# always safe), and a grid-CNN experiment sets BOLGROT_OBS_MODE=grid in its OWN
+# launch env. The env var is inherited by spawn workers (unlike a runtime
+# module global), so training workers see grid while a server started without
+# the var sees flat. NEVER deploy with BOLGROT_OBS_MODE=grid — grid obs (CNN)
+# breaks the flat az.pt.
 OBS_MODE = os.environ.get("BOLGROT_OBS_MODE", "flat")
 # Grid obs (OBS_MODE="grid"): an absolute board grid indexed [x, y], with a few
 # binary channels + a small tail of scalar features. GRID_H/W must cover every
@@ -86,16 +87,16 @@ GRID_SCALARS = 7
 # must out-earn passively ending turns. Survival is kept deliberately tiny so
 # "sit still and end turns" is not a winning strategy. Flame *spawns* are never
 # penalised (the agent cannot prevent them) — only flame *reductions* pay out.
-REWARD_CLEAR_FLAME = 10.0    # per flame removed from the board
-REWARD_SURVIVE_TURN = 0.1   # per turn survived (small; anti-suicide only)
-REWARD_HP_DELTA = 0.02      # per HP gained/lost (tiny nudge against waste)
-REWARD_WIN = 100.0          # terminal: board cleared after all waves
-REWARD_DEATH = -10.0        # terminal: player died (base cost)
+REWARD_CLEAR_FLAME = 10.0  # per flame removed from the board
+REWARD_SURVIVE_TURN = 0.1  # per turn survived (small; anti-suicide only)
+REWARD_HP_DELTA = 0.02  # per HP gained/lost (tiny nudge against waste)
+REWARD_WIN = 100.0  # terminal: board cleared after all waves
+REWARD_DEATH = -10.0  # terminal: player died (base cost)
 # Extra death cost per wave still unspawned when the player dies. Dying early
 # (many waves left) must hurt more than the handful of flames clearable before
 # then, so "clear a few then die" can never beat surviving. See `Game.step`.
 REWARD_DEATH_PER_WAVE_LEFT = -5.0
-REWARD_ILLEGAL = -0.1       # picked an illegal action (guard; masked in play)
+REWARD_ILLEGAL = -0.1  # picked an illegal action (guard; masked in play)
 # Anti-stall: penalty applied on end-turn, scaled by the number of flames
 # left ALIVE on the board at that moment (before the new wave spawns — spawns
 # are never penalised). Ending a turn with a clean board still nets
@@ -110,15 +111,15 @@ REWARD_END_TURN_PER_FLAME = -0.5
 # Shaping on top of the outcome rewards above, to guide *how* the agent plays.
 # Approach: reward the player for physically moving toward the nearest flame or
 # next-spawn tile (only the two jump spells move the player).
-REWARD_APPROACH = 1.0      # per tile closer to the nearest flame / spawn tile
+REWARD_APPROACH = 1.0  # per tile closer to the nearest flame / spawn tile
 # Per-spell cast bias: kept near zero on purpose. An *unconditional* per-cast
 # reward is farmable (the agent banks it by casting uselessly until PA drains),
 # so progress is paid through REWARD_CLEAR/REWARD_APPROACH instead. Only the
 # costly no-progress "Inaction" flame-drag keeps a small negative nudge.
 # Indexed by spell_index (0=ShortJump, 1=LongJump, 2=MoveFlames) in `step`.
-REWARD_CAST_SHORTJUMP = 0.0     # "Astral leap"  — neutral (reward the outcome)
-REWARD_CAST_LONGJUMP = 0.0      # "Double leap"  — neutral (reward the outcome)
-REWARD_CAST_MOVEFLAMES = -0.2   # "Inaction"     — discouraged
+REWARD_CAST_SHORTJUMP = 0.0  # "Astral leap"  — neutral (reward the outcome)
+REWARD_CAST_LONGJUMP = 0.0  # "Double leap"  — neutral (reward the outcome)
+REWARD_CAST_MOVEFLAMES = -0.2  # "Inaction"     — discouraged
 REWARD_CAST = (
     REWARD_CAST_SHORTJUMP,
     REWARD_CAST_LONGJUMP,

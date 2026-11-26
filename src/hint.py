@@ -133,7 +133,8 @@ class HintEngine:
         try:
             action = self._search(game, engine, budget)
             res = self._parse(action, px, py, names)
-            payload = (my_id, res, None)
+            payload: tuple[int, HintResult | None, str | None] = (
+                my_id, res, None)
         except ModuleNotFoundError as exc:    # the `ai` extra isn't installed
             missing = (exc.name or "").split(".")[0]
             msg = _MISSING_AI_MSG if missing in ("torch", "numpy") \

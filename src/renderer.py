@@ -176,8 +176,8 @@ class Renderer:
         self.screen.blit(self.font_txt.render("Budget (simulations)", True,
                                               (220, 220, 220)),
                          self._budget_label_pos)
-        for key, rect in self.budget_rects.items():
-            self._toggle(rect, str(key), key == budget, mouse)
+        for b, rect in self.budget_rects.items():
+            self._toggle(rect, str(b), b == budget, mouse)
         # "Indice" — one-shot hint (dimmed while a search runs, and while
         # autoplay drives the game).
         r = self.hint_button_rect
